@@ -181,6 +181,10 @@ main{-webkit-touch-callout:none}
 #screenHelp h2{font-size:1.25em;color:#ffda84;margin:0}
 #screenHelp p{margin:.5em 0;touch-action:pan-y}
 #screenHelp button{position:relative;margin-top:.35em}
+#rotate{font:inherit;text-align:center;color:#fff4d6;background:#220e22;border:3px solid #ffda84;padding:.7em 1em;box-shadow:0 0 0 5px #480e24}
+#rotate::backdrop{background:#100717ed}
+#rotate svg{display:block;color:#ffda84;width:22vmin;height:22vmin;margin:0 auto .5em}
+#rotate:not([open]){display:none}
 
 @media (orientation:landscape){#caption.clue{bottom:9%;font-size:clamp(17px,6.6vh,36px)}}
 /* Keep the gift clear of its button when browser bars reduce the stage height. */
@@ -190,6 +194,12 @@ main{-webkit-touch-callout:none}
 </style>
 <main>
 <canvas id="game"></canvas>
+<dialog id="rotate" aria-labelledby="rotateText">
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true">
+<rect x="18" y="6" width="28" height="52" rx="4"/><path d="M28 50h8M9 39V23l-6 6m6-6 6 6m40-6v16l6-6m-6 6-6-6"/>
+</svg>
+<div id="rotateText">Turn your phone upright</div>
+</dialog>
 <section id="home" hidden>
 <h1>NINA'S<span>CHRISTMAS</span></h1>
 <button id="start" disabled><i></i> PLAY</button>
@@ -249,7 +259,7 @@ function music(){
  if(timer)return
  const melody=['EEE-EEE-','EGCDE---','FFFFFEEE','EDDE-DG-','EEE-EEE-','EGCDE---','FFFFFEEE','GGFDC---'].join('')
  timer=setInterval(()=>{
-   if(document.hidden||state==='win'||state==='paused')return
+   if(document.hidden||rotate.open||state==='win'||state==='paused')return
    if(finale){if(beat++%2===0)playFinaleBeat();return}
    const n=beat++%64, f=notes[melody[n]]
    if(f){tone(f,.33,'square',.021);tone(f*2,.24,'sine',.04)}
@@ -302,14 +312,31 @@ const story=['Christmas Eve. Rijeka.','A Christmas present has gone missing.','T
 const lines=['Mogu li dobiti zagrljaj?','Zagrli me i ja napuštam ovu igricu!']
 let W,H,U,t=0,age=0,state='home',scene=0,quipAt=Infinity,last=0,stage,book,actors,arm
 let nina,boss,shots=[],snowballs=[],sparks=[],cool,throwIn,elapsed,half
-const keys=new Set(), stick={x:0,id:null}, maxHP=25, shotInterval=.4
+const keys=new Set(), stick={x:0,id:null}, maxHP=22, shotInterval=.4
 const sleeveTrim=42 // In the 885-unit character coordinate system.
 const clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
 let ground=.76
-function actorHeight(w,h){return .94*.97*Math.min(.48*w,.38*h)}
+function actorHeight(w,h){return .93*.94*.97*Math.min(.48*w,.38*h)}
+const rotate=$('rotate')
+const touchScreen=()=>matchMedia('(pointer:coarse)').matches||navigator.userAgent.includes('Mobi')
+rotate.oncancel=e=>e.preventDefault()
+async function lockPortrait(){
+ if(!touchScreen())return
+ try{await window.screen.orientation?.lock?.('portrait')}catch{/* The rotation prompt handles unsupported browsers. */}
+}
 function resize(){
  const w=canvas.clientWidth,h=canvas.clientHeight
  if(!w||!h)return
+ if(touchScreen()&&w>h){
+  if(!rotate.open){
+   clearInput();last=0
+   if(rotate.showModal)rotate.showModal()
+   else rotate.setAttribute('open','')
+  }
+  if(W)return
+ }else if(rotate.open){
+  rotate.close?.();rotate.removeAttribute('open');last=0
+ }
  const d=Math.min(devicePixelRatio||1,2,Math.sqrt(3000000/(w*h)))
  const pw=Math.round(w*d),ph=Math.round(h*d)
  if(W===w&&H===h&&canvas.width===pw&&canvas.height===ph)return
@@ -349,8 +376,12 @@ async function toggleScreen(){
   else if(document.webkitFullscreenElement)await document.webkitExitFullscreen()
   else if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
    await document.documentElement.requestFullscreen({navigationUI:'hide'})
+   await lockPortrait()
   }
-  else if(document.webkitFullscreenEnabled)await document.documentElement.webkitRequestFullscreen()
+  else if(document.webkitFullscreenEnabled){
+   await document.documentElement.webkitRequestFullscreen()
+   await lockPortrait()
+  }
  }catch{ /* Keep the game playable inside the browser viewport. */ }
 }
 document.addEventListener('fullscreenchange',syncScreen)
@@ -418,6 +449,7 @@ function advance(){
 $('start').onclick=()=>{
  if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!standalone()&&supportsScreen()&&
     (navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches))toggleScreen()
+ else lockPortrait()
  music();scene=0;enter('story');chime()
 }
 $('skip').onclick=begin
@@ -493,6 +525,7 @@ for(const [id,action] of [['fire',shoot],['jump',jump]]){
  $(id).onclick=e=>{if(e.detail===0)action()}
 }
 window.onkeydown=e=>{
+ if(rotate.open)return
  if(state==='fight'){
   keys.add(e.code)
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault()
@@ -1147,7 +1180,7 @@ function gift(close=0,finalZoom=1){
  c.restore()
 }
 function frame(ms){
- if(document.hidden||state==='paused'){last=0;requestAnimationFrame(frame);return}
+ if(document.hidden||rotate.open||state==='paused'){last=0;requestAnimationFrame(frame);return}
  const dt=last?Math.min(.04,(ms-last)/1000):0;last=ms;t+=dt;age+=dt
  if(state==='story'&&age>4.5)advance()
  if(state==='fight')fight(dt)
