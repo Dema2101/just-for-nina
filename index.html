@@ -474,8 +474,17 @@ $('sound').onclick=()=>{
  muted=!muted;$('sound').classList.toggle('off',muted)
  if(!muted){music();tone(784)}
 }
-$('yes').onclick=()=>{if(state==='invite')enter('fade')}
+// NO can move YES beneath a finger before the browser dispatches click.
+let pressedYes=false
+$('yes').onpointerdown=()=>{pressedYes=true}
+$('yes').onpointercancel=()=>{pressedYes=false}
+$('yes').onclick=e=>{
+ const accept=pressedYes||e.detail===0
+ pressedYes=false
+ if(state==='invite'&&accept)enter('fade')
+}
 function flee(e){
+ pressedYes=false
  e.preventDefault()
  $('no').getAnimations?.().forEach(a=>a.cancel())
  const no=$('no'),panel=$('invite').getBoundingClientRect(),r=no.getBoundingClientRect()
