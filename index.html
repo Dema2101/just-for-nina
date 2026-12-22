@@ -55,6 +55,12 @@ svg{width:28px;height:28px}
 label{position:absolute;top:104%;left:-25%;width:150%;text-shadow:2px 2px #21091e;font-size:clamp(21px,3.8vmin,32px)}
 #invite{bottom:auto;top:14%;font-size:clamp(32px,7vmin,68px)}
 time{font-size:.63em;color:#ffda84}
+#invite>div{line-height:1}
+#invite time{display:block;line-height:1.15;margin-top:.18em;font-size:.7em}
+#invite .love{display:block;width:4.05em;height:.55em;margin:.22em auto .48em}
+#invite footer{min-width:7.2em}
+#invite footer:has(#no[style*="fixed"]){gap:0}
+#invite .slot:has(#no[style*="fixed"]){width:0}
 footer{height:auto;font-size:.63em;margin:.55em 0;display:flex;gap:1em;justify-content:center}
 footer button{position:relative;padding:.12em .65em;height:1.35em}
 .slot{width:3.1em}
@@ -164,7 +170,7 @@ main{-webkit-touch-callout:none}
 
 }
 @media (max-width:320px) and (orientation:portrait){
- #invite{top:max(20%,118px);font-size:25px}
+ #invite{top:15%;font-size:25px}
 }
 @media (max-height:420px) and (orientation:landscape){
  #invite footer{gap:20px;margin-bottom:12px}
@@ -216,11 +222,18 @@ main{-webkit-touch-callout:none}
 <button id="jump" aria-label="Jump">JUMP</button>
 </section>
 <section id="invite" hidden>
-<div>Date night? ❤️</div>
-<time>26.12.2026. u 20:00</time>
+<div>Date night?</div>
+<time>Večeras u 20:00?</time>
+<svg class="love" viewBox="0 0 81 11" aria-hidden="true" shape-rendering="crispEdges">
+  <path fill="#d99848" d="M0 5h25v1H0zM56 5h25v1H56z"/>
+  <path fill="#ffda84" d="M26 4h3v3h-3zM52 4h3v3h-3z"/>
+  <path fill="#cb1749" d="M36 0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1V9h-1V8h-1V7h-1V6h-1V5h-1V2h1V1h1z"/>
+  <path fill="#ff4564" d="M36 0h3v1h1v1h1V1h1V0h3v1h1v3h-1v1h-1v1h-1v1h-1v1h-1v1h-1V8h-1V7h-1V6h-1V5h-1V4h-1V1h1z"/>
+  <path fill="#ffd7ce" d="M36 2h2v1h-1v1h-1z"/>
+</svg>
 <footer><button id="yes">YES</button><span class="slot"><button id="no">NO</button></span></footer>
 </section>
-<section id="end" lang="hr" hidden>Sretan Božić Nina!<span>Vidimo se 26.12. u 20:00 ❤️</span></section>
+<section id="end" lang="hr" hidden>Sretan Božić Nina!<span>Vidimo se večeras ❤️</span></section>
 <dialog id="screenHelp" aria-labelledby="screenTitle">
 <h2 id="screenTitle">Play without Safari bars</h2>
 <p>In Safari, tap Share → Add to Home Screen. Turn on “Open as Web App” if shown, then tap Add.</p>
